@@ -1,5 +1,5 @@
 import {firebaseConfig} from './firebase-config.js?v=2';
-import {buildFeedback,feedbackDocumentId,feedbackKey} from './feedback-model.js?v=2';
+import {buildFeedback,feedbackDocumentId,feedbackKey} from './feedback-model.js?v=3';
 let connection;
 function saved(f){try{return localStorage.getItem(feedbackKey(f))!==null;}catch{return false;}}
 export {saved as hasSubmittedFeedback};
@@ -20,11 +20,11 @@ async function connect(){
   throw error;
  }
 }
-async function persistFeedback(forecast,agrees){
+async function persistFeedback(forecast,outcome){
  if(saved(forecast))return {duplicate:true};
  if(!connection)connection=connect().catch(error=>{connection=null;throw error;});
  const {uid,db,sdk}=await connection;
- const payload=buildFeedback(forecast,agrees,uid);
+ const payload=buildFeedback(forecast,outcome,uid);
  const ref=sdk.doc(db,'sunsetFeedback',feedbackDocumentId(forecast,uid));
  const existing=await sdk.getDoc(ref);
  if(!existing.exists())await sdk.setDoc(ref,{...payload,sunsetAt:sdk.Timestamp.fromMillis(payload.sunsetAt),retrievedAt:sdk.Timestamp.fromMillis(payload.retrievedAt),createdAt:sdk.serverTimestamp()});
@@ -32,8 +32,8 @@ async function persistFeedback(forecast,agrees){
  return {duplicate:existing.exists()};
 }
 
-export async function submitFeedback(forecast,agrees){
+export async function submitFeedback(forecast,outcome){
  let timer;
- try{return await Promise.race([persistFeedback(forecast,agrees),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Feedback confirmation timed out')),20000);})]);}
+ try{return await Promise.race([persistFeedback(forecast,outcome),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Feedback confirmation timed out')),20000);})]);}
  finally{clearTimeout(timer);}
 }

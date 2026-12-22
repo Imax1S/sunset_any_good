@@ -29,7 +29,7 @@ function page({url='https://sunsetanygood.web.app/?latitude=-8.65&email=test@exa
  return {calls,events,settings,collection,consents,values,cookies,context,release,listeners,run:code=>vm.runInContext(code,context)};
 }
 for(const stored of [null,saved('declined'),'broken',JSON.stringify({version:1,choice:'allowed',decidedAt:now-181*86400000}),JSON.stringify({version:1,choice:'allowed',decidedAt:now+86400000})]){
- const unapproved=page({stored});await unapproved.run('startAnalytics()');await unapproved.run('trackFeedbackSaved(true)');
+ const unapproved=page({stored});await unapproved.run('startAnalytics()');await unapproved.run("trackFeedbackSaved('better')");
  assert.equal(unapproved.calls.length,0,'no analytics SDK or vote events before valid consent');
  assert.equal(unapproved.context.window['ga-disable-G-TEST123'],true,'Google collection is disabled by default');
 }
@@ -43,13 +43,13 @@ assert.equal(live.settings[0].page_referrer,'https://example.com','omit private 
 assert.equal(live.settings[0].allow_google_signals,false);
 assert.equal(live.settings[0].allow_ad_personalization_signals,false);
 assert.equal(live.consents.at(-1).ad_storage,'denied','advertising consent is never granted');
-await live.run('trackFeedbackSaved(true)');await live.run('trackFeedbackSaved(false)');
+await live.run("trackFeedbackSaved('better')");await live.run("trackFeedbackSaved('worse')");
 assert.deepEqual(JSON.parse(JSON.stringify(live.events)),[
- {name:'sunset_feedback_saved',params:{response:'matched'}},
- {name:'sunset_feedback_saved',params:{response:'different'}}
+ {name:'sunset_feedback_saved',params:{response:'better'}},
+ {name:'sunset_feedback_saved',params:{response:'worse'}}
 ],'vote analytics omits Firebase UID, coordinates and weather');
 await live.run("setAnalyticsConsent('declined')");
-await live.run('trackFeedbackSaved(true)');
+await live.run("trackFeedbackSaved('better')");
 assert.equal(live.events.length,2,'withdrawal stops future events');
 assert.equal(live.collection.at(-1),false,'withdrawal disables the initialized SDK');
 assert.equal(live.context.window['ga-disable-G-TEST123'],true,'withdrawal disables Google collection immediately');
@@ -57,7 +57,7 @@ assert.equal(live.cookies.has('_ga'),false,'withdrawal removes analytics cookies
 assert.equal(live.cookies.has('_ga_TEST123'),false);
 assert.equal(live.cookies.has('essential'),true,'withdrawal preserves unrelated cookies');
 const reload=page({stored:live.values.get(consentKey)});await reload.run('startAnalytics()');assert.equal(reload.calls.length,0,'decline survives reload');
-await live.run("setAnalyticsConsent('allowed')");await live.run('trackFeedbackSaved(true)');
+await live.run("setAnalyticsConsent('allowed')");await live.run("trackFeedbackSaved('better')");
 assert.equal(live.events.length,3,'analytics can resume after a new Allow');assert.equal(live.settings.length,1);
 const acceptedReload=page({stored:saved('allowed')});await acceptedReload.run('startAnalytics()');assert.equal(acceptedReload.settings.length,1,'Allow survives reload');
 const race=page({delay:true});const pending=race.run("setAnalyticsConsent('allowed')");
@@ -65,19 +65,19 @@ await race.run("setAnalyticsConsent('declined')");race.release();await pending;
 assert.equal(race.settings.length,0,'decline while loading must prevent initialization');
 await race.run("setAnalyticsConsent('allowed')");assert.equal(race.settings.length,1,'cancelled initialization can be retried');
 const otherTab=page({stored:saved('allowed')});await otherTab.run('startAnalytics()');
-otherTab.values.set(consentKey,saved('declined'));otherTab.listeners.storage({key:consentKey});await otherTab.run('trackFeedbackSaved(true)');
+otherTab.values.set(consentKey,saved('declined'));otherTab.listeners.storage({key:consentKey});await otherTab.run("trackFeedbackSaved('better')");
 assert.equal(otherTab.events.length,0,'withdrawal in another tab stops this tab too');assert.equal(otherTab.collection.at(-1),false);
 const restored=page({stored:saved('allowed')});await restored.run('startAnalytics()');
-restored.values.set(consentKey,saved('declined'));restored.listeners.pageshow?.({persisted:true});await restored.run('trackFeedbackSaved(true)');
+restored.values.set(consentKey,saved('declined'));restored.listeners.pageshow?.({persisted:true});await restored.run("trackFeedbackSaved('better')");
 assert.equal(restored.events.length,0,'Back navigation must respect a choice changed on the Privacy page');
 const noStorage=page({storageBlocked:true});await noStorage.run('startAnalytics()');assert.equal(noStorage.calls.length,0);
 await noStorage.run("setAnalyticsConsent('allowed')");assert.equal(noStorage.settings.length,1,'explicit consent works for this page when storage is blocked');
 for(const options of [{url:'http://127.0.0.1:4173/'},{url:'https://localhost/'},{measurementId:''}]){
- const disabled=page(options);await disabled.run("setAnalyticsConsent('allowed')");await disabled.run('trackFeedbackSaved(true)');
+ const disabled=page(options);await disabled.run("setAnalyticsConsent('allowed')");await disabled.run("trackFeedbackSaved('better')");
  assert.equal(disabled.calls.length,0,'local development or missing config cannot load analytics');
 }
 for(const options of [{supported:false},{blocked:true}]){
- const unavailable=page(options);await unavailable.run("setAnalyticsConsent('allowed')");await unavailable.run('trackFeedbackSaved(true)');
+ const unavailable=page(options);await unavailable.run("setAnalyticsConsent('allowed')");await unavailable.run("trackFeedbackSaved('better')");
  assert.equal(unavailable.events.length,0,'blocked or unsupported analytics cannot affect feedback');
 }
 console.log('PASS: consent defaults, persistence, expiry, withdrawal, other tabs, SDK races, data minimization and optional SDK.');

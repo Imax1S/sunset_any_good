@@ -7,7 +7,7 @@
   <title>Sunset any good? · Canggu, Bali</title>
   <meta name="description" content="Sunset any good? Find out whether today's sunset is worth a trip to the beach.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23202330'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23ffa275'/%3E%3Cpath d='M3 21h26' stroke='%23f8e4ce' stroke-width='2'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
   <main>
@@ -27,8 +27,8 @@
           <span class="meta-divider" aria-hidden="true">·</span><span class="meta-time"><span id="sunset-time">—</span><span class="sr-only" id="time-zone">WITA</span></span>
         </div>
         <div class="hero-rating" id="hero-feedback" hidden>
-          <p class="sr-only" id="feedback-question">Did tonight’s sky match the forecast?</p>
-          <div class="feedback-actions" role="group" aria-labelledby="feedback-question" aria-describedby="feedback-countdown"><button data-feedback="yes">Matched ✓</button><button data-feedback="no">Different ↗</button></div>
+          <p class="sr-only" id="feedback-question">How was tonight’s sky compared with the forecast?</p>
+          <div class="feedback-actions" role="group" aria-labelledby="feedback-question" aria-describedby="feedback-countdown"><button data-feedback="worse">Worse ↓</button><button data-feedback="as-expected">As said ✓</button><button data-feedback="better">Better ↑</button></div>
           <p id="feedback-countdown" aria-live="off" hidden></p>
           <p id="feedback-status" role="status"></p>
         </div>
@@ -71,6 +71,6 @@
       <button type="button" data-analytics-consent="declined" aria-pressed="false">Decline</button>
     </div>
   </aside>
-  <script type="module" src="app.js?v=19"></script>
+  <script type="module" src="app.js?v=20"></script>
 </body>
 </html>
