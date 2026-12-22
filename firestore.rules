@@ -1,6 +1,6 @@
 rules_version = '2';
 // sunsetFeedback/{uid}_{date}_{latitude}_{longitude}: authenticated anonymous feedback.
-// All fields required and immutable: uid, modelVersion, agrees, forecastDate,
+// All fields required and immutable: uid, modelVersion, outcome, forecastDate,
 // sunsetAt/retrievedAt/createdAt timestamps, predictionTiming, score/verdict,
 // rounded location coordinates, six weather inputs, hazeSource. No free text.
 service cloud.firestore {
@@ -9,13 +9,13 @@ service cloud.firestore {
   function isOwner(uid){return isAuthenticated() && request.auth.uid == uid;}
   function bounded(n,low,high){return n is number && n >= low && n <= high;}
   function isValidFeedback(d,id){
-   return d.keys().hasAll(['uid','modelVersion','agrees','forecastDate','sunsetAt','retrievedAt','createdAt','predictionTiming','score','verdict','location','weather','hazeSource'])
-    && d.keys().hasOnly(['uid','modelVersion','agrees','forecastDate','sunsetAt','retrievedAt','createdAt','predictionTiming','score','verdict','location','weather','hazeSource'])
-    && isOwner(d.uid) && d.modelVersion == 'heuristic-v1' && d.agrees is bool
+   return d.keys().hasAll(['uid','modelVersion','outcome','forecastDate','sunsetAt','retrievedAt','createdAt','predictionTiming','score','verdict','location','weather','hazeSource'])
+    && d.keys().hasOnly(['uid','modelVersion','outcome','forecastDate','sunsetAt','retrievedAt','createdAt','predictionTiming','score','verdict','location','weather','hazeSource'])
+    && isOwner(d.uid) && d.modelVersion == 'heuristic-v1' && d.outcome in ['worse','as-expected','better']
     && d.forecastDate is string && d.forecastDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
     && id == d.uid + '_' + d.forecastDate + '_' + d.location.latitudeText + '_' + d.location.longitudeText
     && d.createdAt == request.time && d.sunsetAt is timestamp && d.retrievedAt is timestamp
-    && d.sunsetAt <= request.time + duration.value(1,'h') && d.sunsetAt > request.time - duration.value(12,'h')
+    && d.sunsetAt <= request.time + duration.value(5,'m') && d.sunsetAt > request.time - duration.value(12,'h')
     && d.retrievedAt <= request.time && d.retrievedAt > d.sunsetAt - duration.value(24,'h')
     && ((d.retrievedAt < d.sunsetAt && d.predictionTiming == 'before-sunset') || (d.retrievedAt >= d.sunsetAt && d.predictionTiming == 'after-sunset'))
     && d.score is int && bounded(d.score,0,100)

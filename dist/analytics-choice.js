@@ -1,4 +1,4 @@
-import {getAnalyticsConsent,setAnalyticsConsent} from './analytics.js?v=2';
+import {getAnalyticsConsent,setAnalyticsConsent} from './analytics.js?v=3';
 
 const panel=document.querySelector('#analytics-choice');
 const buttons=document.querySelectorAll('[data-analytics-consent]');

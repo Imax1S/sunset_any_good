@@ -1,12 +1,12 @@
 import {getForecast,verdictFor,skyBreakdown,LOCATION,SCENARIOS} from './forecast.js?v=8';
 import {getLiveForecast,roundedLocation,resolveLocationName} from './weather-api.js?v=6';
 import {scoreTerms} from './calculation.js?v=1';
-import {feedbackAvailability,feedbackOpensAt} from './feedback-model.js?v=2';
-import {submitFeedback,hasSubmittedFeedback} from './feedback.js?v=4';
+import {feedbackAvailability,feedbackOpensAt} from './feedback-model.js?v=3';
+import {submitFeedback,hasSubmittedFeedback} from './feedback.js?v=5';
 import {drawSky} from './sky.js?v=4';
 import {forecastPhase} from './forecast-time.js?v=1';
-import {startAnalytics,trackFeedbackSaved} from './analytics.js?v=2';
-import './analytics-choice.js?v=1';
+import {startAnalytics,trackFeedbackSaved} from './analytics.js?v=3';
+import './analytics-choice.js?v=2';
 const $=selector=>document.querySelector(selector);
 let current,activeLocation=LOCATION,requestId=0,geoId=0,voteBusy=false;
 function updateFeedback(){
@@ -19,7 +19,7 @@ function updateFeedback(){
    const countdown=remaining<60000?'less than a minute':hours?`${hours}h ${minutes%60}m`:`${minutes}m`;
    $('#feedback-countdown').textContent=`Voting opens in ${countdown}`;
  }else $('#feedback-countdown').textContent='';
- $('#feedback-question').textContent=availability.allowed?`${forecastPhase(current,now)==='upcoming'?'Does the sky match':'Did tonight’s sky match'} “${verdictFor(current.score).label.replace(/\.$/,'')}”?`:availability.reason;
+ $('#feedback-question').textContent=availability.allowed?`How was tonight’s sky compared with “${verdictFor(current.score).label.replace(/\.$/,'')}”?`:availability.reason;
  document.querySelectorAll('[data-feedback]').forEach(button=>button.disabled=!availability.allowed||submitted||voteBusy);
  $('#feedback-status').dataset.error='false';
  $('#feedback-status').textContent=voteBusy?'Saving your answer…':submitted?'Saved. Thanks for checking the sky.':'';
@@ -143,8 +143,8 @@ for(const button of document.querySelectorAll('[data-feedback]'))button.addEvent
   if(hasSubmittedFeedback(current)){updateFeedback();return;}
   const forecast=current;voteBusy=true;updateFeedback();
   try{
-    const result=await submitFeedback(forecast,button.dataset.feedback==='yes');
-    if(!result.duplicate)trackFeedbackSaved(button.dataset.feedback==='yes');
+    const result=await submitFeedback(forecast,button.dataset.feedback);
+    if(!result.duplicate)trackFeedbackSaved(button.dataset.feedback);
     voteBusy=false;updateFeedback();
     if(current===forecast)$('#feedback-status').textContent='Saved. Thanks for checking the sky.';
   }catch(error){

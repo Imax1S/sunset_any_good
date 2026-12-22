@@ -81,9 +81,9 @@ export async function startAnalytics(){
  return getAnalyticsConsent()==='allowed'?connected:null;
 }
 
-export async function trackFeedbackSaved(matched){
+export async function trackFeedbackSaved(outcome){
  try{
   const current=await startAnalytics();
-  if(current)current.sdk.logEvent(current.analytics,'sunset_feedback_saved',{response:matched?'matched':'different'});
+  if(current)current.sdk.logEvent(current.analytics,'sunset_feedback_saved',{response:outcome});
  }catch{}
 }

@@ -8,7 +8,7 @@
 
 **SKIP · MAYBE · GO · FUCK YES**
 
-A minimal sunset forecast with a sky that changes with the weather. Start in Canggu, Bali, or use your location. Scroll for the six inputs and the score calculation. Rate the sky from one hour before sunset; until then, a countdown shows when voting opens.
+A minimal sunset forecast with a sky that changes with the weather. Start in Canggu, Bali, or use your location. Scroll for the six inputs and the score calculation. From sunset, rate the sky as worse, as said or better than forecast; until then, a countdown shows when voting opens.
 
 ## Run locally
 
@@ -27,7 +27,7 @@ Vanilla HTML, CSS and JavaScript; a responsive animated canvas. [Open-Meteo](htt
 
 The **0–100 score is an experimental heuristic**, not a standard or a probability. Votes help evaluate it; cloud thickness and full sunlight geometry are not modeled.
 
-Optional Google Analytics counts visits and `sunset_feedback_saved` events (`matched` / `different`). Set `measurementId` in your local Firebase config to enable it on HTTPS after the visitor chooses Allow; localhost is excluded. Vote events omit coordinates, weather and Firebase UIDs. The 180-day choice can be changed in Analytics settings; Decline stops collection and clears Analytics cookies. [Privacy policy](https://sunsetanygood.web.app/privacy.html).
+Optional Google Analytics counts visits and `sunset_feedback_saved` events (`worse` / `as-expected` / `better`). Set `measurementId` in your local Firebase config to enable it on HTTPS after the visitor chooses Allow; localhost is excluded. Vote events omit coordinates, weather and Firebase UIDs. The 180-day choice can be changed in Analytics settings; Decline stops collection and clears Analytics cookies. [Privacy policy](https://sunsetanygood.web.app/privacy.html).
 
 ## Checks
 
