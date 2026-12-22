@@ -36,3 +36,7 @@ npm test
 ```
 
 Tests cover weather parsing, geocoding, score contributions, voting boundaries and local midnight. Firestore access checks and their setup are in [`tests/firestore`](tests/firestore). Before deploying a fork, select your own Firebase project and change the Hosting site in `firebase.json`.
+
+## Deploy
+
+A push to `main` runs the tests and deploys Hosting and Firestore rules ([workflow](.github/workflows/deploy.yml)). It needs two repository secrets: `FIREBASE_CONFIG_JS` (the whole contents of `dist/firebase-config.js`) and `FIREBASE_SERVICE_ACCOUNT` (a service account JSON key).

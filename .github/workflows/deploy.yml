@@ -1,0 +1,49 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Site tests
+        run: npm test
+      - name: Firestore rules tests
+        working-directory: tests/firestore
+        run: |
+          npm ci
+          npx -y firebase-tools@14 emulators:exec --config ../../firebase.emulators.json --only firestore --project demo-sunset-feedback 'node check-rules.mjs'
+      - name: Write Firebase web config
+        env:
+          FIREBASE_CONFIG_JS: ${{ secrets.FIREBASE_CONFIG_JS }}
+        run: |
+          test -n "$FIREBASE_CONFIG_JS" || { echo "Secret FIREBASE_CONFIG_JS is not set"; exit 1; }
+          printf '%s\n' "$FIREBASE_CONFIG_JS" > dist/firebase-config.js
+          node --input-type=module -e "const {firebaseConfig:c}=await import('./dist/firebase-config.js'); if(!c.projectId||c.apiKey.startsWith('YOUR_'))process.exit(1)"
+      - name: Deploy hosting and Firestore rules
+        env:
+          SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          test -n "$SERVICE_ACCOUNT" || { echo "Secret FIREBASE_SERVICE_ACCOUNT is not set"; exit 1; }
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/service-account.json"
+          printf '%s' "$SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          project=$(node --input-type=module -e "console.log((await import('./dist/firebase-config.js')).firebaseConfig.projectId)")
+          npx -y firebase-tools@14 deploy --only hosting,firestore:rules --project "$project" --non-interactive
